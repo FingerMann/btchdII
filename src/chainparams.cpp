@@ -270,10 +270,8 @@ public:
 
         genesis = CreateGenesisBlock(1531292789, 1, poc::GetBaseTarget(240), 2, 50 * COIN * consensus.BHDIP001TargetSpacing / 600);
         consensus.hashGenesisBlock = genesis.GetHash();
-        printf("BLOCK_1_GENESIS: 0x%s\n", consensus.hashGenesisBlock.ToString().c_str());
-        // assert(consensus.hashGenesisBlock == uint256S("0xb67faee747224b7646d66cd08763f33d72b594da8e884535c2f95904fe3cf8c1"));
-        printf("BLOCK_1_MERKLE:  0x%s\n", genesis.hashMerkleRoot.ToString().c_str());
-        // assert(genesis.hashMerkleRoot == uint256S("0xb8f17dd05a0d3fe40963d189ee0397ff909ce33bd1c9821898d2400b89ea75e6"));
+        assert(consensus.hashGenesisBlock == uint256S("0xe99c1ff27d8ad40dc72cea05b96efbaba8f5971a601d494c72504aec5e4d3db8"));
+        assert(genesis.hashMerkleRoot == uint256S("0xbee5d80e57eaedc94690829bead85a84a826099f18d34d642dbc055906a418ad"));
 
         vFixedSeeds.clear();
         vSeeds.clear();
@@ -506,10 +504,8 @@ public:
 
         genesis = CreateGenesisBlock(1531292789, 2, poc::GetBaseTarget(240), 2, 50 * COIN * consensus.BHDIP001TargetSpacing / 600);
         consensus.hashGenesisBlock = genesis.GetHash();
-        printf("BLOCK_2_GENESIS: 0x%s\n", consensus.hashGenesisBlock.ToString().c_str());
-        // assert(consensus.hashGenesisBlock == uint256S("0x8414542ce030252cd4958545e6043b8c4e48182756fe39325851af58922b7df6"));
-        printf("BLOCK_2_MERKLE:  0x%s\n", genesis.hashMerkleRoot.ToString().c_str());
-        // assert(genesis.hashMerkleRoot == uint256S("0xb17eff00d4b76e03a07e98f256850a13cd42c3246dc6927be56db838b171d79b"));
+        assert(consensus.hashGenesisBlock == uint256S("0x36b297ad4e58deb69d92a9e856440046dd3c8597a0b3809c85af4b567b07d49a"));
+        assert(genesis.hashMerkleRoot == uint256S("0x9a40085157f2e2a32ab849d04bb75268523ef24da9543b0cf4ab05421bd8ce2b"));
 
         vFixedSeeds.clear(); //!< Regtest mode doesn't have any fixed seeds.
         vSeeds.clear();      //!< Regtest mode doesn't have any DNS seeds.
