@@ -1289,86 +1289,8 @@ BlockReward GetBlockReward(const CBlockIndex* pindexPrev, const CAmount& nFees, 
     const int nHeight = pindexPrev ? (pindexPrev->nHeight + 1) : 0;
     const CAmount nSubsidy = GetBlockSubsidy(nHeight, consensusParams);
 
-    // Calc miner reward and fund royalty
     BlockReward reward = { 0, 0, 0, 0, false };
-    if (nHeight <= consensusParams.BHDIP001PreMiningEndHeight)
-    {
-        // Fund pre-mining
-        reward.fund = nSubsidy + nFees;
-    }
-    else if (nHeight <= consensusParams.BHDIP001FundZeroLastHeight)
-    {
-        // All to miner
-        reward.miner = nSubsidy + nFees;
-    }
-    else if (nHeight < consensusParams.BHDIP006Height)
-    {
-        // BHDIP004
-        // Y is 95% reward, N is 30% reward.
-        // -------- Old ------------ => ------------ New ------------
-        // Y[95%->miner, 5%->fund]   =>    Y[95%->miner, 5%->fund] pass
-        // Y[95%->miner, 5%->fund]   =>    N[30%->miner, 70%->fund] pass (impossible case)
-        // N[30%->miner, 70%->fund]  =>    N[30%->miner, 70%->fund] pass
-        // N[30%->miner, 70%->fund]  =>    Y[25%->miner[0], 70%->miner[1](fundOld), 5%->fund] (-_-!)
-        //
-        // See https://btchd.org/wiki/developer/BHD004-soft-fork-for-multimining
-        //
-        CAmount miningRequireBalanceAtOldConsensus;
-        CAmount miningRequireBalance = poc::GetMiningRequireBalance(generatorAccountID, nPlotterId, nHeight, view, nullptr, &miningRequireBalanceAtOldConsensus, consensusParams);
-        CAmount accountBalance = view.GetAccountBalance(generatorAccountID);
-        if (accountBalance >= miningRequireBalance) {
-            // Full mortgage
-            reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForFullMortgage) / 1000;
-            if (nHeight < consensusParams.BHDIP004AbandonHeight && accountBalance < miningRequireBalanceAtOldConsensus) {
-                // Old consensus => fund
-                reward.miner0 = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForLowMortgage) / 1000;
-            }
-        } else {
-            // Low mortgage
-            reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForLowMortgage) / 1000;
-            reward.fUnconditional = true;
-        }
-    }
-    else if (nHeight < consensusParams.BHDIP008Height)
-    {
-        // BHDIP006
-        CAmount balancePointSent = 0, balancePointReceived = 0;
-        CAmount accountBalance = view.GetAccountBalance(generatorAccountID, nullptr, &balancePointSent, &balancePointReceived);
-        CAmount miningRequireBalance = poc::GetMiningRequireBalance(generatorAccountID, nPlotterId, nHeight, view, nullptr, nullptr, consensusParams);
-        if (accountBalance - balancePointSent + balancePointReceived >= miningRequireBalance) {
-            // Full mortgage
-            reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForFullMortgage) / 1000;
-        } else {
-            // Low mortgage
-            reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForLowMortgage) / 1000;
-            reward.fUnconditional = true;
-        }
-    }
-    else
-    {
-        // BHDIP008
-        CAmount balancePointSent = 0, balancePointReceived = 0;
-        CAmount accountBalance = view.GetAccountBalance(generatorAccountID, nullptr, &balancePointSent, &balancePointReceived);
-        CAmount miningRequireBalance = poc::GetMiningRequireBalance(generatorAccountID, nPlotterId, nHeight, view, nullptr, nullptr, consensusParams);
-        if (accountBalance - balancePointSent + balancePointReceived >= miningRequireBalance) {
-            // Full mortgage
-            reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForFullMortgage) / 1000;
-            reward.accumulate = GetBlockAccumulateSubsidy(pindexPrev, consensusParams);
-        } else {
-            // Low mortgage
-            int nPeriod = (nHeight - consensusParams.BHDIP008Height) / consensusParams.BHDIP008FundRoyaltyDecreasePeriodForLowMortgage;
-            int fundRatio = consensusParams.BHDIP008FundRoyaltyForLowMortgage - consensusParams.BHDIP008FundRoyaltyDecreaseForLowMortgage * nPeriod;
-            if (fundRatio < consensusParams.BHDIP001FundRoyaltyForFullMortgage)
-                fundRatio = consensusParams.BHDIP001FundRoyaltyForFullMortgage;
-            assert(fundRatio <= consensusParams.BHDIP001FundRoyaltyForLowMortgage);
-            reward.fund = (nSubsidy * fundRatio) / 1000;
-            reward.accumulate -= (nSubsidy * (consensusParams.BHDIP001FundRoyaltyForLowMortgage - fundRatio)) / 1000;
-            reward.fUnconditional = true;
-        }
-    }
-
-    reward.miner = nSubsidy + nFees - reward.fund - reward.miner0;
-    assert(reward.miner + reward.accumulate >= 0);
+    reward.miner = nSubsidy + nFees;
     return reward;
 }
 
@@ -1377,23 +1299,7 @@ BlockReward GetFullMortgageBlockReward(int nHeight, const Consensus::Params& con
     const CAmount nSubsidy = GetBlockSubsidy(nHeight, consensusParams);
 
     BlockReward reward = { 0, 0, 0, 0, false };
-    if (nHeight <= consensusParams.BHDIP001PreMiningEndHeight) {
-        // Fund pre-mining
-        reward.fund = nSubsidy;
-    } else if (nHeight <= consensusParams.BHDIP001FundZeroLastHeight) {
-        // All to miner
-        reward.miner = nSubsidy;
-    } else if (nHeight < consensusParams.BHDIP006Height) {
-        reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForFullMortgage) / 1000;
-    } else if (nHeight < consensusParams.BHDIP008Height) {
-        reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForFullMortgage) / 1000;
-    } else {
-        reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForFullMortgage) / 1000;
-        reward.accumulate = GetBlockAccumulateSubsidy(::ChainActive().Tip(), consensusParams);
-    }
-
-    reward.miner = nSubsidy - reward.fund - reward.miner0;
-    assert(reward.miner + reward.accumulate >= 0);
+    reward.miner = nSubsidy;
     return reward;
 }
 
@@ -1401,32 +1307,10 @@ BlockReward GetLowMortgageBlockReward(int nHeight, const Consensus::Params& cons
 {
     const CAmount nSubsidy = GetBlockSubsidy(nHeight, consensusParams);
 
-    BlockReward reward = { 0, 0, 0, 0, true };
-    if (nHeight <= consensusParams.BHDIP001PreMiningEndHeight) {
-        // Fund pre-mining
-        reward.fund = nSubsidy;
-    } else if (nHeight <= consensusParams.BHDIP001FundZeroLastHeight) {
-        // All to miner
-        reward.miner = nSubsidy;
-    } else if (nHeight < consensusParams.BHDIP006Height) {
-        reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForLowMortgage) / 1000;
-    } else if (nHeight < consensusParams.BHDIP008Height) {
-        reward.fund = (nSubsidy * consensusParams.BHDIP001FundRoyaltyForLowMortgage) / 1000;
-    } else {
-        int nPeriod = (nHeight - consensusParams.BHDIP008Height) / consensusParams.BHDIP008FundRoyaltyDecreasePeriodForLowMortgage;
-        int fundRatio = consensusParams.BHDIP008FundRoyaltyForLowMortgage - consensusParams.BHDIP008FundRoyaltyDecreaseForLowMortgage * nPeriod;
-        if (fundRatio < consensusParams.BHDIP001FundRoyaltyForFullMortgage)
-            fundRatio = consensusParams.BHDIP001FundRoyaltyForFullMortgage;
-        assert(fundRatio < consensusParams.BHDIP001FundRoyaltyForLowMortgage);
-        reward.fund = (nSubsidy * fundRatio) / 1000;
-        reward.accumulate -= (nSubsidy * (consensusParams.BHDIP001FundRoyaltyForLowMortgage - fundRatio)) / 1000;
-    }
-
-    reward.miner = nSubsidy - reward.fund - reward.miner0;
-    assert(reward.miner + reward.accumulate >= 0);
+    BlockReward reward = { 0, 0, 0, 0, false };
+    reward.miner = nSubsidy;
     return reward;
 }
-
 int GetFullMortgageFundRoyaltyRatio(int nHeight, const Consensus::Params& consensusParams)
 {
     if (nHeight <= consensusParams.BHDIP001FundZeroLastHeight) {
