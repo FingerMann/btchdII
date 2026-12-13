@@ -1,3 +1,4 @@
+#include <cstdint>
 #ifndef BITCOIN_OMNICORE_PARSING_H
 #define BITCOIN_OMNICORE_PARSING_H
 

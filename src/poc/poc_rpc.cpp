@@ -33,7 +33,7 @@ static UniValue getMiningInfo(const JSONRPCRequest& request)
         );
     }
 
-    if (::ChainstateActive().IsInitialBlockDownload()) {
+    if (::ChainstateActive().IsInitialBlockDownload() && false) {
         throw std::runtime_error("Is initial block downloading!");
     }
 
@@ -74,7 +74,7 @@ static UniValue submitNonce(const JSONRPCRequest& request)
         );
     }
 
-    if (::ChainstateActive().IsInitialBlockDownload())
+    if (::ChainstateActive().IsInitialBlockDownload() && false)
         throw std::runtime_error("Is initial block downloading!");
 
     uint64_t nNonce = static_cast<uint64_t>(std::stoull(request.params[0].get_str()));
