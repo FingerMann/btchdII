@@ -96,7 +96,7 @@ public:
         consensus.nRuleChangeActivationThreshold = 1916; // 95% of 2016
         consensus.nMinerConfirmationWindow = 2016; // About 1 week
 
-        consensus.BHDIP001PreMiningEndHeight = 84001; // 21M * 10% = 2.1M, 2.1M/25=84000 (+1 for deprecated public test data)
+        consensus.BHDIP001PreMiningEndHeight = 0; // 21M * 10% = 2.1M, 2.1M/25=84000 (+1 for deprecated public test data)
         consensus.BHDIP001FundZeroLastHeight = 92641; // End 1 month after 30 * 24 * 60 / 5 = 8640
         consensus.BHDIP001TargetSpacing = 300; // 5 minutes. Subsidy halving interval 420000 blocks
         consensus.BHDIP001FundRoyaltyForFullMortgage = 50; // 50‰ to fund
