@@ -116,7 +116,7 @@ public:
         consensus.BHDIP007SmoothEndHeight  = 172332; // 240 -> 300, About 2 weeks
         consensus.BHDIP007MiningRatioStage = 1250 * 1024; // 1250 PB
 
-        consensus.BHDIP008Height = 60;
+        consensus.BHDIP008Height = 0;
         consensus.BHDIP008TargetSpacing = 180; // 3 minutes. Subsidy halving interval 700000 blocks
         consensus.BHDIP008FundRoyaltyForLowMortgage = 270; // 270‰ to fund
         consensus.BHDIP008FundRoyaltyDecreaseForLowMortgage = 20; // 20‰ decrease
@@ -240,7 +240,7 @@ public:
         consensus.BHDIP007SmoothEndHeight = 76582; // 240 -> 300, About 2 weeks
         consensus.BHDIP007MiningRatioStage = 10; // 10 TB
 
-        consensus.BHDIP008Height = 60;
+        consensus.BHDIP008Height = 0;
         consensus.BHDIP008TargetSpacing = 180;
         consensus.BHDIP008FundRoyaltyForLowMortgage = 270;  // 270‰ to fund
         consensus.BHDIP008FundRoyaltyDecreaseForLowMortgage = 20; // 20‰ decrease
@@ -472,7 +472,7 @@ public:
         consensus.BHDIP007SmoothEndHeight = 586;
         consensus.BHDIP007MiningRatioStage = 10 * 1024; // 10 PB
 
-        consensus.BHDIP008Height = 60;
+        consensus.BHDIP008Height = 0;
         consensus.BHDIP008TargetSpacing = 180;
         consensus.BHDIP008FundRoyaltyForLowMortgage = 270;
         consensus.BHDIP008FundRoyaltyDecreaseForLowMortgage = 20;
